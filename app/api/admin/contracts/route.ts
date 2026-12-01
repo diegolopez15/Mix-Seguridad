@@ -1,56 +1,76 @@
 import { NextRequest, NextResponse } from 'next/server';
 import prisma from '@/lib/prisma';
 
-export async function GET() {
+export async function GET(
+  request: NextRequest,
+  { params }: { params: Promise<{ id: string }> }
+) {
   try {
-    const contracts = await prisma.contract.findMany({
+    const { id } = await params;
+
+    const contract = await prisma.contract.findUnique({
+      where: { id },
       include: {
-        company: {
-          select: { name: true, nit: true },
-        },
+        company: true,
       },
-      orderBy: { createdAt: 'desc' },
     });
 
-    return NextResponse.json({ success: true, contracts });
+    if (!contract) {
+      return NextResponse.json(
+        { success: false, message: 'Contrato no encontrado' },
+        { status: 404 }
+      );
+    }
+
+    return NextResponse.json({ success: true, contract });
   } catch (error) {
-    console.error('Error getting contracts:', error);
+    console.error('Error getting contract:', error);
     return NextResponse.json({ success: false, message: 'Error interno' }, { status: 500 });
   }
 }
 
-export async function POST(request: NextRequest) {
+export async function PATCH(
+  request: NextRequest,
+  { params }: { params: Promise<{ id: string }> }
+) {
   try {
+    const { id } = await params;
     const body = await request.json();
-    const { companyId, startDate, endDate, monthlyValue, serviceDescription, contractNumber } = body;
+    const { status } = body;
 
-    if (!companyId || !startDate || !monthlyValue || !serviceDescription || !contractNumber) {
+    if (!status) {
       return NextResponse.json(
-        { success: false, message: 'Todos los campos obligatorios deben estar completos' },
+        { success: false, message: 'El estado es requerido' },
         { status: 400 }
       );
     }
 
-    const contract = await prisma.contract.create({
-      data: {
-        contractNumber,
-        companyId,
-        startDate: new Date(startDate),
-        endDate: endDate ? new Date(endDate) : null,
-        monthlyValue: parseFloat(monthlyValue),
-        serviceDescription,
-        status: 'ACTIVE',
-      },
-      include: {
-        company: {
-          select: { name: true },
-        },
-      },
+    const contract = await prisma.contract.update({
+      where: { id },
+      data: { status },
     });
 
-    return NextResponse.json({ success: true, contract }, { status: 201 });
+    return NextResponse.json({ success: true, contract });
   } catch (error) {
-    console.error('Error creating contract:', error);
+    console.error('Error updating contract:', error);
+    return NextResponse.json({ success: false, message: 'Error interno' }, { status: 500 });
+  }
+}
+
+export async function DELETE(
+  request: NextRequest,
+  { params }: { params: Promise<{ id: string }> }
+) {
+  try {
+    const { id } = await params;
+
+    await prisma.contract.delete({
+      where: { id },
+    });
+
+    return NextResponse.json({ success: true, message: 'Contrato eliminado' });
+  } catch (error) {
+    console.error('Error deleting contract:', error);
     return NextResponse.json({ success: false, message: 'Error interno' }, { status: 500 });
   }
 }
