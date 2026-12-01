@@ -12,6 +12,8 @@ declare const globalThis: {
 
 const prisma = globalThis.prismaGlobal ?? prismaClientSingleton();
 
+// Exportar como default Y como named export (para compatibilidad)
 export default prisma;
+export { prisma };
 
 if (process.env.NODE_ENV !== 'production') globalThis.prismaGlobal = prisma;
