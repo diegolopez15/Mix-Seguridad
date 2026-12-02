@@ -24,3 +24,37 @@ body {
   color: var(--foreground);
   font-family: Arial, Helvetica, sans-serif;
 }
+/* Mejorar visibilidad de texto en inputs para móvil */
+input,
+textarea,
+select {
+  color: #111827 !important; /* Texto oscuro y visible */
+  font-size: 16px !important; /* Tamaño adecuado para móvil */
+  background-color: #ffffff !important;
+}
+
+/* Color del placeholder (texto de ejemplo) */
+input::placeholder,
+textarea::placeholder {
+  color: #9ca3af !important;
+  opacity: 1;
+}
+
+/* Cuando el input está enfocado */
+input:focus,
+textarea:focus,
+select:focus {
+  color: #111827 !important;
+  border-color: #1e3a8a !important;
+  outline: 2px solid #1e3a8a !important;
+  outline-offset: -2px;
+}
+
+/* Prevenir zoom en iOS cuando se toca un input */
+@media screen and (max-width: 768px) {
+  input,
+  textarea,
+  select {
+    font-size: 16px !important;
+  }
+}
